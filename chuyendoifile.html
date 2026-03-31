@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lưu Trữ Nội Dung</title>
+    <!-- Nhúng Tailwind CSS qua CDN để giữ nguyên giao diện -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Ẩn thẻ status mặc định */
+        #statusContainer {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex flex-col items-center justify-center min-h-screen p-4 font-sans text-gray-800">
+
+    <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+        
+        <!-- Header -->
+        <div class="bg-blue-600 p-6 text-white flex items-center gap-3">
+            <!-- Icon FileCode2 -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m5 12-3 3 3 3"/><path d="m9 18 3-3-3-3"/>
+            </svg>
+            <div>
+                <h1 class="text-2xl font-bold">Lưu Trữ Nội Dung</h1>
+                <p class="text-blue-100 text-sm">Chuyển đổi văn bản sang TEX, JSON hoặc HTML</p>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 space-y-5">
+            
+            <!-- File Name Input -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tên file (không cần đuôi mở rộng)</label>
+                <input
+                    type="text"
+                    id="fileName"
+                    value="tai_lieu"
+                    placeholder="Ví dụ: bai_tap_ve_nha"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                />
+            </div>
+
+            <!-- Content Input -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nội dung</label>
+                <textarea
+                    id="content"
+                    placeholder="Nhập nội dung tài liệu hoặc mã code của bạn vào đây..."
+                    rows="8"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all resize-none font-mono text-sm"
+                ></textarea>
+            </div>
+
+            <!-- Options -->
+            <div class="flex flex-col gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                <h3 class="text-sm font-semibold text-gray-700">Tuỳ chọn định dạng tự động:</h3>
+                <div class="flex items-center gap-2">
+                    <input 
+                        type="checkbox" 
+                        id="wrapLatex"
+                        class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                    />
+                    <label for="wrapLatex" class="text-sm text-gray-700 cursor-pointer">
+                        Thêm cấu trúc LaTeX cơ bản (cho file .tex)
+                    </label>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input 
+                        type="checkbox" 
+                        id="wrapHtml"
+                        class="w-4 h-4 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500"
+                    />
+                    <label for="wrapHtml" class="text-sm text-gray-700 cursor-pointer">
+                        Thêm cấu trúc HTML5 cơ bản (cho file .html)
+                    </label>
+                </div>
+            </div>
+
+            <!-- Status Message -->
+            <div id="statusContainer" class="p-3 bg-green-50 text-green-700 text-sm rounded-lg border border-green-200">
+                <span id="statusMessage"></span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                
+                <!-- Lưu .tex -->
+                <button onclick="handleExportTex()" class="flex items-center justify-center gap-2 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 shadow-sm hover:shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+                    Lưu .tex
+                    <svg class="opacity-70 ml-1" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                </button>
+                
+                <!-- Nhóm HTML -->
+                <div class="flex gap-2 w-full">
+                    <button onclick="handleExportHtml()" class="flex-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 px-2 rounded-lg transition-colors duration-200 shadow-sm hover:shadow">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/></svg>
+                        Lưu .html
+                        <svg class="opacity-70 ml-1" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    </button>
+                    <button onclick="handleOpenWeb()" title="Mở xem dưới dạng Web (Tab mới)" class="flex items-center justify-center bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-medium px-4 rounded-lg transition-colors duration-200 shadow-sm hover:shadow flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                    </button>
+                </div>
+
+                <!-- Lưu .json -->
+                <button onclick="handleExportJson()" class="flex items-center justify-center gap-2 w-full bg-amber-500 hover:bg-amber-600 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 shadow-sm hover:shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></svg>
+                    Lưu .json
+                    <svg class="opacity-70 ml-1" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script xử lý logic -->
+    <script>
+        let statusTimeout;
+
+        // Hàm hiển thị thông báo
+        function showStatus(message, isError = false) {
+            const container = document.getElementById('statusContainer');
+            const msgEl = document.getElementById('statusMessage');
+            
+            msgEl.textContent = message;
+            container.style.display = 'block';
+            
+            if (isError) {
+                container.classList.replace('bg-green-50', 'bg-red-50');
+                container.classList.replace('text-green-700', 'text-red-700');
+                container.classList.replace('border-green-200', 'border-red-200');
+            } else {
+                container.classList.replace('bg-red-50', 'bg-green-50');
+                container.classList.replace('text-red-700', 'text-green-700');
+                container.classList.replace('border-red-200', 'border-green-200');
+            }
+
+            if (statusTimeout) clearTimeout(statusTimeout);
+            
+            statusTimeout = setTimeout(() => {
+                container.style.display = 'none';
+            }, 3000);
+        }
+
+        // Lấy giá trị hiện tại từ giao diện
+        function getValues() {
+            return {
+                content: document.getElementById('content').value,
+                fileName: document.getElementById('fileName').value || 'tai_lieu',
+                wrapLatex: document.getElementById('wrapLatex').checked,
+                wrapHtml: document.getElementById('wrapHtml').checked
+            };
+        }
+
+        // Hàm xử lý việc tải file xuống với cơ chế dự phòng an toàn
+        async function downloadFile(fileContent, extension, mimeType, fileName, fileDescription) {
+            
+            // Hàm dự phòng: Tải thẳng xuống không cần hiện hộp thoại chọn thư mục
+            const fallbackDownload = () => {
+                const blob = new Blob([fileContent], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${fileName}.${extension}`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showStatus(`Đã tải xuống ${fileName}.${extension} thành công!`);
+            };
+
+            try {
+                // Thử dùng API chọn thư mục mới (chỉ chạy tốt ngoài iframe)
+                if (window.showSaveFilePicker) {
+                    try {
+                        const options = {
+                            suggestedName: `${fileName}.${extension}`,
+                            types: [{
+                                description: fileDescription,
+                                accept: {
+                                    [mimeType]: [`.${extension}`],
+                                },
+                            }],
+                        };
+                        
+                        const fileHandle = await window.showSaveFilePicker(options);
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(fileContent);
+                        await writable.close();
+                        
+                        showStatus(`Đã lưu file thành công!`);
+                        return; // Thoát nếu lưu thành công
+                    } catch (err) {
+                        // Nếu do người dùng bấm "Cancel", bỏ qua
+                        if (err.name === 'AbortError') return;
+                        
+                        // Nếu bị chặn quyền (SecurityError do iframe), lùi về hàm dự phòng
+                        console.warn('API Lưu file bị chặn. Đang chuyển sang chế độ dự phòng...', err);
+                        fallbackDownload();
+                    }
+                } else {
+                    // Nếu trình duyệt không hỗ trợ, lùi về hàm dự phòng
+                    fallbackDownload();
+                }
+            } catch (error) {
+                showStatus('Có lỗi xảy ra khi lưu file.', true);
+                console.error(error);
+            }
+        }
+
+        // Xử lý xuất file TeX
+        async function handleExportTex() {
+            const { content, fileName, wrapLatex } = getValues();
+            let finalContent = content;
+            
+            if (wrapLatex) {
+                finalContent = `\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[vietnamese]{babel}\n\n\\begin{document}\n\n${content}\n\n\\end{document}`;
+            }
+            
+            await downloadFile(finalContent, 'tex', 'text/plain;charset=utf-8', fileName, 'Tài liệu LaTeX');
+        }
+
+        // Xử lý xuất file JSON
+        async function handleExportJson() {
+            const { content, fileName } = getValues();
+            
+            const jsonObject = {
+                title: fileName,
+                createdAt: new Date().toISOString(),
+                content: content
+            };
+            
+            const finalContent = JSON.stringify(jsonObject, null, 2);
+            await downloadFile(finalContent, 'json', 'application/json;charset=utf-8', fileName, 'Dữ liệu JSON');
+        }
+
+        // Hàm tạo nội dung HTML chung
+        function getHtmlContent() {
+            const { content, fileName, wrapHtml } = getValues();
+            if (!wrapHtml) return content;
+            
+            return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${fileName}</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #333;
+            white-space: pre-wrap; /* Giữ nguyên xuống dòng của văn bản */
+        }
+    </style>
+</head>
+<body>
+${content}
+</body>
+</html>`;
+        }
+
+        // Xử lý xuất file HTML
+        async function handleExportHtml() {
+            const { fileName } = getValues();
+            await downloadFile(getHtmlContent(), 'html', 'text/html;charset=utf-8', fileName, 'Trang Web HTML');
+        }
+
+        // Xử lý mở xem trước dạng Web
+        function handleOpenWeb() {
+            const htmlContent = getHtmlContent();
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+            
+            setTimeout(() => URL.revokeObjectURL(url), 10000); 
+        }
+    </script>
+</body>
+</html>
